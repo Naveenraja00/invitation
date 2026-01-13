@@ -1,0 +1,25 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Admin",
+      "email": "admin@example.com",
+      "password": "$2a$10$IEsWlFdJ9sRprQ8WQ6r02e0OF4LPAaiC88nJg1kVT3KouBWPjDoNC",
+      "role": "admin",
+      "created_at": 1766595517
+    }
+  ],
+  "posts": [],
+  "comments": [],
+  "likes": [],
+  "media": [],
+  "settings": [
+    {
+      "id": 1,
+      "key": "invitation",
+      "value": "{\"title\":\"\",\"date\":\"2025-12-27T00:44\",\"heading\":\"\",\"groom\":\"L.Thillainath\",\"bride\":\"P.Rame\",\"weddingVenue\":\"\",\"receptionVenue\":\"\",\"story\":\"\",\"message\":\"\",\"musicUrl\":\"\",\"theme\":\"rose\"}",
+      "created_at": 1766601123,
+      "updated_at": 1766603693
+    }
+  ]
+}

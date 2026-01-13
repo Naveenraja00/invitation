@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Invitation Settings</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .admin-container {
+            max-width: 800px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .login-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+
+        .login-panel.active {
+            display: block;
+        }
+
+        .settings-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+
+        .settings-panel.active {
+            display: block;
+        }
+
+        .login-panel h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .settings-panel h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .settings-panel .admin-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+            margin-right: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .btn-logout:hover {
+            background: #c82333;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-divider {
+            border-top: 1px solid #e0e0e0;
+            margin: 30px 0;
+            padding-top: 30px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .login-panel,
+            .settings-panel {
+                padding: 30px 20px;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner-border {
+            width: 2rem;
+            height: 2rem;
+            border-width: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Login Panel -->
+        <div class="login-panel active" id="loginPanel">
+            <h1>🎉 Admin Dashboard</h1>
+            <div class="alert alert-danger" id="loginAlert"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="admin@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+        </div>
+
+        <!-- Settings Panel -->
+        <div class="settings-panel" id="settingsPanel">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h1>Invitation Settings</h1>
+                <button class="btn btn-logout" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="admin-info">
+                <span><strong>Logged in as:</strong> <span id="adminName"></span></span>
+            </div>
+
+            <div class="alert alert-success" id="successAlert"></div>
+            <div class="alert alert-danger" id="errorAlert"></div>
+            <div class="alert alert-warning" id="warningAlert"></div>
+
+            <form id="settingsForm">
+                <!-- Couple Information -->
+                <div class="section-title">👫 Couple Information</div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="groom">Groom Name</label>
+                        <input type="text" id="groom" name="groom" placeholder="Groom name">
+                    </div>
+                    <div class="form-group">
+                        <label for="bride">Bride Name</label>
+                        <input type="text" id="bride" name="bride" placeholder="Bride name">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="title">Wedding Title / Couple Name</label>
+                    <input type="text" id="title" name="title" placeholder="e.g., John & Jane">
+                </div>
+
+                <!-- Event Details -->
+                <div class="section-divider">
+                    <div class="section-title">📅 Event Details</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Wedding Date & Time</label>
+                    <input type="datetime-local" id="date" name="date">
+                </div>
+
+                <div class="form-group">
+                    <label for="heading">Event Heading / Tagline</label>
+                    <input type="text" id="heading" name="heading" placeholder="e.g., A Celebration of Love">
+                </div>
+
+                <!-- Venue Information -->
+                <div class="section-divider">
+                    <div class="section-title">📍 Venue Information</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="weddingVenue">Wedding Venue / Ceremony Location</label>
+                    <textarea id="weddingVenue" name="weddingVenue" placeholder="Full address and location details"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="receptionVenue">Reception Venue / Party Location</label>
+                    <textarea id="receptionVenue" name="receptionVenue" placeholder="Full address and location details"></textarea>
+                </div>
+
+                <!-- Additional Content -->
+                <div class="section-divider">
+                    <div class="section-title">✨ Additional Content</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="story">Love Story / About Us</label>
+                    <textarea id="story" name="story" placeholder="Share your love story..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Special Message to Guests</label>
+                    <textarea id="message" name="message" placeholder="Any special message or note..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="musicUrl">Background Music URL</label>
+                        <input type="url" id="musicUrl" name="musicUrl" placeholder="https://example.com/music.mp3">
+                    </div>
+                    <div class="form-group">
+                        <label for="theme">Color Theme</label>
+                        <input type="text" id="theme" name="theme" placeholder="e.g., purple, gold, rose">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 10px; margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">💾 Save Settings</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()" style="flex: 0.3;">↻</button>
+                </div>
+
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Saving...</span>
+                    </div>
+                    <p>Saving settings...</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = localStorage.getItem('apiBaseUrl') || 'http://localhost:4000';
+        let currentToken = localStorage.getItem('adminToken');
+        let currentAdmin = JSON.parse(localStorage.getItem('adminUser') || '{}');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (currentToken && currentAdmin.id) {
+                showSettingsPanel();
+                loadSettings();
+            }
+
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('settingsForm').addEventListener('submit', handleSaveSettings);
+        });
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const alert = document.getElementById('loginAlert');
+
+            alert.classList.remove('show');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Login failed');
+                }
+
+                currentToken = result.data.token;
+                currentAdmin = result.data.user;
+
+                localStorage.setItem('adminToken', currentToken);
+                localStorage.setItem('adminUser', JSON.stringify(currentAdmin));
+
+                document.getElementById('adminName').textContent = currentAdmin.name;
+                showSettingsPanel();
+                loadSettings();
+            } catch (error) {
+                alert.textContent = error.message;
+                alert.classList.add('show');
+            }
+        }
+
+        async function loadSettings() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/settings`);
+                const result = await response.json();
+                const settings = result.data || result;
+
+                // Helper function to safely set form values
+                const setValue = (id, value) => {
+                    const el = document.getElementById(id);
+                    if (el && value !== undefined && value !== null) {
+                        if (id === 'date' && value) {
+                            // Convert ISO date string to datetime-local format
+                            const date = new Date(value);
+                            const year = date.getFullYear();
+                            const month = String(date.getMonth() + 1).padStart(2, '0');
+                            const day = String(date.getDate()).padStart(2, '0');
+                            const hours = String(date.getHours()).padStart(2, '0');
+                            const minutes = String(date.getMinutes()).padStart(2, '0');
+                            el.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+                        } else {
+                            el.value = value;
+                        }
+                    }
+                };
+
+                // Map settings to form fields
+                const fields = [
+                    'title', 'date', 'heading', 'groom', 'bride',
+                    'weddingVenue', 'receptionVenue', 'story', 'message',
+                    'musicUrl', 'theme'
+                ];
+
+                fields.forEach(field => {
+                    const value = settings[field] || settings.invitation?.[field];
+                    if (value) setValue(field, value);
+                });
+            } catch (error) {
+                console.error('Error loading settings:', error);
+                showAlert('errorAlert', 'Failed to load settings: ' + error.message);
+            }
+        }
+
+        async function handleSaveSettings(e) {
+            e.preventDefault();
+            const loading = document.getElementById('loadingIndicator');
+            loading.style.display = 'block';
+
+            const settings = {
+                invitation: {
+                    title: document.getElementById('title').value,
+                    date: document.getElementById('date').value,
+                    heading: document.getElementById('heading').value,
+                    groom: document.getElementById('groom').value,
+                    bride: document.getElementById('bride').value,
+                    weddingVenue: document.getElementById('weddingVenue').value,
+                    receptionVenue: document.getElementById('receptionVenue').value,
+                    story: document.getElementById('story').value,
+                    message: document.getElementById('message').value,
+                    musicUrl: document.getElementById('musicUrl').value,
+                    theme: document.getElementById('theme').value
+                }
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/settings`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentToken}`
+                    },
+                    body: JSON.stringify({
+                        key: 'invitation',
+                        value: settings.invitation
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to save settings');
+                }
+
+                showAlert('successAlert', '✅ Settings saved successfully! The invitation page will be updated in real-time.');
+                setTimeout(() => location.reload(), 2000);
+            } catch (error) {
+                showAlert('errorAlert', 'Error: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function showAlert(id, message) {
+            const alert = document.getElementById(id);
+            alert.textContent = message;
+            alert.classList.add('show');
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+
+        function showSettingsPanel() {
+            document.getElementById('loginPanel').classList.remove('active');
+            document.getElementById('settingsPanel').classList.add('active');
+        }
+
+        function logout() {
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminUser');
+            document.getElementById('loginPanel').classList.add('active');
+            document.getElementById('settingsPanel').classList.remove('active');
+            document.getElementById('loginForm').reset();
+            location.reload();
+        }
+
+        function resetForm() {
+            loadSettings();
+        }
+    </script>
+</body>
+</html>
